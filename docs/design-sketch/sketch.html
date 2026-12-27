@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数字人学习伴侣 · 线框草图 v0</title>
+<style>
+  /* 刻意粗糙的线框风：系统字体、灰色细边框、无色彩 —— 这是草图不是高保真稿 */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, "Microsoft YaHei", sans-serif; background: #fafafa; color: #333; padding: 24px; }
+  h1 { font-size: 18px; margin-bottom: 4px; }
+  .note { font-size: 12px; color: #888; margin-bottom: 20px; }
+  .sheet { display: flex; gap: 24px; align-items: flex-start; }
+  .screen { border: 1px dashed #999; background: #fff; width: 600px; flex-shrink: 0; }
+  .screen-label { font-size: 12px; color: #666; padding: 6px 10px; border-bottom: 1px dashed #bbb; background: #f5f5f5; }
+  .stage { height: 300px; border-bottom: 1px dashed #bbb; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .stage .cat { font-size: 60px; opacity: .25; }
+  .stage .hint { font-size: 13px; color: #999; margin-top: 8px; }
+  .badge-row { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+  .badge { font-size: 11px; border: 1px solid #aaa; padding: 2px 8px; border-radius: 10px; background: #fff; color: #555; }
+  .badge.on { border-style: solid; background: #eee; font-weight: bold; }
+  .chat { padding: 12px; height: 260px; overflow: hidden; border-bottom: 1px dashed #bbb; }
+  .msg { max-width: 85%; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+  .msg .who { font-size: 11px; color: #999; margin-bottom: 2px; }
+  .msg .bubble { border: 1px solid #ccc; padding: 8px 10px; border-radius: 8px; background: #fff; }
+  .msg.user { margin-left: auto; text-align: right; }
+  .msg.user .bubble { background: #f2f2f2; }
+  .cite { display: inline-block; font-size: 10px; border: 1px solid #aaa; border-radius: 4px; padding: 0 4px; margin-left: 4px; color: #666; vertical-align: top; }
+  .src-card { border: 1px solid #ccc; background: #f9f9f9; font-size: 11px; color: #555; padding: 6px 8px; border-radius: 6px; margin-top: 6px; }
+  .input-bar { display: flex; gap: 8px; padding: 12px; }
+  .input-bar .field { flex: 1; border: 1px solid #bbb; border-radius: 6px; padding: 8px; font-size: 12px; color: #999; }
+  .btn { border: 1px solid #888; border-radius: 6px; padding: 8px 14px; font-size: 12px; background: #fff; }
+  .btn.hold { border-style: solid; background: #eee; font-weight: bold; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px dashed #bbb; font-size: 12px; color: #555; }
+  .stepper { display: flex; align-items: center; gap: 4px; flex: 1; }
+  .step { border: 1px solid #bbb; border-radius: 4px; font-size: 11px; padding: 2px 8px; color: #777; white-space: nowrap; }
+  .step.done { background: #eee; color: #444; }
+  .step.now { border-style: solid; font-weight: bold; color: #222; background: #e8e8e8; }
+  .quiz-card { border: 1px solid #aaa; border-radius: 8px; padding: 10px; font-size: 12px; background: #fff; margin-top: 8px; }
+  .quiz-card .q { font-weight: bold; margin-bottom: 6px; }
+  .opt { border: 1px solid #ccc; border-radius: 6px; padding: 5px 8px; margin-bottom: 4px; color: #444; }
+  .opt.sel { border-style: solid; background: #eee; font-weight: bold; }
+  .mastery { display: flex; gap: 12px; padding: 12px; font-size: 11px; color: #555; align-items: center; border-top: 1px dashed #bbb; }
+  .meter { flex: 1; height: 8px; border: 1px solid #aaa; border-radius: 4px; position: relative; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; background: #bbb; border-radius: 3px; display: block; }
+  .comment { font-size: 11px; color: #999; font-style: italic; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <h1>数字人 AI 学习伴侣 · 交互线框草图（v0）</h1>
+  <div class="note">刻意粗糙的灰框线稿，只表达布局与信息层级，不表达视觉风格。形象占位 = 罗小黑风原创黑猫（VRM/Live2D 待定稿）。</div>
+
+  <div class="sheet">
+    <!-- ================= 屏 A：日常学习对话 ================= -->
+    <div class="screen">
+      <div class="screen-label">屏 A · 日常学习（默认态）：左舞台 + 右对话流</div>
+
+      <!-- 设计决策：左猫右话。数字人是情绪锚点放左侧第一眼位，对话流是效率主区放右侧；
+           学习内容必须可见可回看（选文字为主的原因），猫不遮挡内容。 -->
+      <div class="topbar">
+        <b>当前路径</b>
+        <div class="stepper">
+          <span class="step done">Prompt 基础</span> ›
+          <span class="step now">RAG 检索增强</span> ›
+          <span class="step">Agent 工具调用</span> ›
+          <span class="step">多模态</span>
+        </div>
+        <span>进度 40%</span>
+      </div>
+      <!-- 设计决策：顶部 stepper 直接回应痛点 #2（学什么）#3（系统方案）；
+           每步都是显式的"课程单元"，不是模糊推荐。 -->
+
+      <div class="stage">
+        <div class="badge-row">
+          <span class="badge on">状态：讲解中</span>
+          <span class="badge">开心</span>
+          <span class="badge">思考</span>
+        </div>
+        <div class="cat">🐱⬛</div>
+        <div class="hint">VRM/Live2D 渲染区（罗小黑风黑猫占位）<br>口型同步于 TTS 音频 · viseme 驱动 · 2-3 套表情足够（v1 砍复杂情感系统）</div>
+        <div style="position:absolute;bottom:10px;left:12px;right:12px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:11px;color:#888;">▶ 正在播报：</span>
+          <div class="meter" style="flex:1;"><i style="width:35%;"></i></div>
+          <span style="font-size:11px;color:#888;">0:04 / 0:12</span>
+        </div>
+      </div>
+
+      <div class="chat">
+        <div class="msg user">
+          <div class="who">我</div>
+          <div class="bubble">RAG 和微调，我该先学哪个？为什么企业落地都先上 RAG？</div>
+        </div>
+        <div class="msg">
+          <div class="who">小黑 <span class="cite">源1</span><span class="cite">源3</span></div>
+          <div class="bubble">先学 RAG。三点理由：① 成本低，不用训练；② 知识可随时更新，适合你"怕落伍"的顾虑；③ 它是 AI PM 面试高频考点。我先讲检索-增强两段式的原理……<br>—— 关键词：向量检索 / 重排 / 上下文窗口</div>
+          <!-- 设计决策：回复带 [源N] 引用角标，下方给来源卡 —— 直接回应痛点 #4
+              （信息太杂无法分辨）：每个结论可溯源，答不上来源的内容明确标注"这是我的推断"。 -->
+          <div class="src-card">源1：《RAG for AI Agents: 2026 Guide》§2 · 你收藏的文档<br>源3：你的笔记 2026-12-20《企业AI落地路线》</div>
+        </div>
+      </div>
+
+      <div class="input-bar">
+        <div class="field">输入框：文字永远可用（永不断电的主干）</div>
+        <div class="btn hold">🎤 按住说话</div>
+        <!-- 设计决策：按住说话 = 准实时语音消息式（你选定的 v1 形态）；
+             ASR 失败/嘈杂环境自动回退文字，文字路径永不依赖语音。 -->
+      </div>
+    </div>
+
+    <!-- ================= 屏 B：测验 / 掌握度 ================= -->
+    <div class="screen">
+      <div class="screen-label">屏 B · 测验态（猫出题，右上掌握度可见）</div>
+
+      <div class="chat" style="height:300px;">
+        <div class="msg">
+          <div class="who">小黑（切换到考官表情）</div>
+          <div class="bubble">学完 RAG 了，来 3 道题验收。答错不批评，错题我会记进你的薄弱点，3 天后换个问法再来一次。</div>
+          <!-- 设计决策：间隔复习话术内置（记忆型学伴的种子，痛点 #6）；
+                "错题 3 天后换问法重考"在 UI 上只是一行字，后端是掌握度表。 -->
+          <div class="quiz-card">
+            <div class="q">Q1. RAG 检索出来的片段太长塞不进上下文，最先考虑？</div>
+            <div class="opt">A. 换更大的上下文窗口模型</div>
+            <div class="opt sel">B. 重排后截断，保 top-k 相关段</div>
+            <div class="opt">C. 把文档重新摘要一遍再入库</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mastery">
+        <span><b>掌握度</b></span>
+        <span>Prompt 80%</span>
+        <div class="meter" style="width:80px;"><i style="width:80%;"></i></div>
+        <span>RAG 45%</span>
+        <div class="meter" style="width:80px;"><i style="width:45%;"></i></div>
+        <span>Agent 0%</span>
+        <div class="meter" style="width:80px;"><i style="width:2%;"></i></div>
+      </div>
+      <!-- 设计决策：掌握度条与屏 A 的 stepper 对齐 —— "学什么"（路径）和"学得怎样"（掌握度）
+           是同一数据模型的两个视图；它也是 demo 里"eval 思维"的证据（AI PM 岗位加分）。 -->
+
+      <div class="input-bar">
+        <div class="field">（测验态输入区：可语音作答，ASR 转文字判分）</div>
+        <div class="btn">跳过</div>
+        <div class="btn hold">提交答案</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:20px;">
+    屏 A / 屏 B 是同一个页面的两种状态，不是两个页面 —— 一栏式应用，W1 先只做屏 A，屏 B 随 W2 教学闭环上线。
+  </div>
+</body>
+</html>
